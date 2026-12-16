@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Make 10 — Add Two To Make 10 Horizontally, Vertically, Diagonally Or Across Space</title>
+  <title>Make 10 — Match 2 to Make 10 Horizontally, Vertically, Diagonally, Or Over Space</title>
   <style>
     :root {
       --bg-page: #e9ecf5;
@@ -359,7 +359,7 @@
     </div>
 
     <div class="rules">
-      Select two numbers that add up to <strong>10</strong>. Tiles can connect horizontally, vertically, or diagonally across empty spaces.
+      Select two numbers that add up to <strong>10</strong>. Tiles can connect horizontally, vertically, or diagonally across empty spaces. Timer starts on your first selection.
     </div>
   </div>
 
@@ -375,6 +375,7 @@
       let hintPair = [];
       let paused = false;
       let gameOver = false;
+      let timerStarted = false;
       let soundOn = true;
       let themeMode = localStorage.getItem(THEME_KEY) || "auto";
 
@@ -483,11 +484,20 @@
         bestValEl.textContent = best ? formatTime(Number(best)) : "—";
       }
 
+      function stopTimer() {
+        if (timerId) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+      }
+
       function startTimer() {
-        if (timerId) clearInterval(timerId);
+        if (timerStarted) return;
+        timerStarted = true;
+        stopTimer();
         lastTick = performance.now();
         timerId = setInterval(() => {
-          if (!paused && !gameOver) {
+          if (!paused && !gameOver && timerStarted) {
             const now = performance.now();
             elapsedMs += now - lastTick;
             lastTick = now;
@@ -593,6 +603,9 @@
       function handleTileClick(idx) {
         if (paused || gameOver || grid[idx] === 0) return;
         ensureAudio();
+        if (!timerStarted) {
+          startTimer();
+        }
         hintPair = [];
 
         if (selected === null) {
@@ -630,6 +643,7 @@
 
         if (rem === 0) {
           gameOver = true;
+          stopTimer();
           sfx.win();
           const prevBest = localStorage.getItem(BEST_KEY);
           if (!prevBest || elapsedMs < Number(prevBest)) {
@@ -683,11 +697,13 @@
       }
 
       function initGame() {
+        stopTimer();
         grid = generateSolvableBoard();
         selected = null;
         hintPair = [];
         paused = false;
         gameOver = false;
+        timerStarted = false;
         elapsedMs = 0;
 
         pauseOverlay.classList.remove("active");
@@ -700,7 +716,6 @@
         } else {
           renderBoard();
         }
-        startTimer();
       }
 
       hintBtn.addEventListener("click", () => {
