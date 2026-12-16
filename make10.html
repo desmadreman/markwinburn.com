@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Make 10 — 12×12 Pastel Number Puzzle</title>
+  <style>
+    :root {
+      --bg: #fdfbf7;
+      --panel: #f4f1ea;
+      --border: #e2ddd2;
+      --text: #2d3142;
+      --muted: #6b7280;
+      --selected-ring: #3b82f6;
+      --empty-bg: rgba(0, 0, 0, 0.04);
+      --btn-bg: #6366f1;
+      --btn-hover: #4f46e5;
+      --btn-sec-bg: #e5e7eb;
+      --btn-sec-text: #1f2937;
+      --btn-sec-hover: #d1d5db;
+
+      --c1: #dbeafe; --t1: #1e40af;
+      --c2: #d1fae5; --t2: #065f46;
+      --c3: #fef3c7; --t3: #92400e;
+      --c4: #fce7f3; --t4: #9d174d;
+      --c5: #ede9fe; --t5: #5b21b6;
+      --c6: #ffedd5; --t6: #9a3412;
+      --c7: #cffafe; --t7: #155e75;
+      --c8: #fae8ff; --t8: #86198f;
+      --c9: #dcfce7; --t9: #166534;
+    }
+
+    [data-theme="dark"] {
+      --bg: #161822;
+      --panel: #1f2232;
+      --border: #2e3348;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --selected-ring: #60a5fa;
+      --empty-bg: rgba(255, 255, 255, 0.03);
+      --btn-bg: #818cf8;
+      --btn-hover: #6366f1;
+      --btn-sec-bg: #2d3148;
+      --btn-sec-text: #e5e7eb;
+      --btn-sec-hover: #3b405c;
+
+      --c1: #23334d; --t1: #93c5fd;
+      --c2: #1f3a36; --t2: #6ee7b7;
+      --c3: #3f3522; --t3: #fcd34d;
+      --c4: #422538; --t4: #f9a8d4;
+      --c5: #31264a; --t5: #c4b5fd;
+      --c6: #422d22; --t6: #fdba74;
+      --c7: #1f3942; --t7: #67e8f9;
+      --c8: #3e2445; --t8: #f0abfc;
+      --c9: #223b2c; --t9: #86efac;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .top-bar {
+      width: 100%;
+      max-width: 780px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 14px;
+      max-width: 640px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.7rem;
+      letter-spacing: 0.4px;
+    }
+
+    p.subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.4;
+    }
+
+    .hud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: center;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 12px 20px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    }
+
+    .stat {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 85px;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button, a.btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      background: var(--btn-bg);
+      color: #ffffff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    button:hover, a.btn:hover {
+      background: var(--btn-hover);
+    }
+
+    button:active, a.btn:active {
+      transform: scale(0.96);
+    }
+
+    button.secondary, a.btn.secondary {
+      background: var(--btn-sec-bg);
+      color: var(--btn-sec-text);
+    }
+
+    button.secondary:hover, a.btn.secondary:hover {
+      background: var(--btn-sec-hover);
+    }
+
+    .board-wrapper {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: 16px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
+      overflow-x: auto;
+      max-width: 100%;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, 42px);
+      grid-template-rows: repeat(12, 42px);
+      gap: 5px;
+    }
+
+    .cell {
+      width: 42px;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 1.15rem;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.2s ease;
+    }
+
+    .cell:hover:not(.empty) {
+      transform: translateY(-1px);
+      filter: brightness(0.97);
+    }
+
+    .cell.selected {
+      transform: scale(1.08);
+      box-shadow: 0 0 0 3px var(--selected-ring);
+      z-index: 2;
+    }
+
+    .cell.wrong {
+      animation: shake 0.28s ease;
+      box-shadow: 0 0 0 2px #ef4444;
+    }
+
+    .cell.empty {
+      background: var(--empty-bg);
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .n1 { background: var(--c1); color: var(--t1); }
+    .n2 { background: var(--c2); color: var(--t2); }
+    .n3 { background: var(--c3); color: var(--t3); }
+    .n4 { background: var(--c4); color: var(--t4); }
+    .n5 { background: var(--c5); color: var(--t5); }
+    .n6 { background: var(--c6); color: var(--t6); }
+    .n7 { background: var(--c7); color: var(--t7); }
+    .n8 { background: var(--c8); color: var(--t8); }
+    .n9 { background: var(--c9); color: var(--t9); }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .modal.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 28px 34px;
+      border-radius: 18px;
+      text-align: center;
+      max-width: 380px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .modal-card h2 {
+      margin-top: 0;
+      color: #10b981;
+      font-size: 1.7rem;
+    }
+
+    @media (max-width: 600px) {
+      .grid {
+        grid-template-columns: repeat(12, 28px);
+        grid-template-rows: repeat(12, 28px);
+        gap: 3px;
+      }
+      .cell {
+        width: 28px;
+        height: 28px;
+        font-size: 0.9rem;
+        border-radius: 5px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <a href="/" class="btn secondary" title="Home">⌂ Home</a>
+    <div class="controls">
+      <button id="sound-btn" class="secondary">🔊 Sound: On</button>
+      <button id="theme-btn" class="secondary">🌓 Theme: Auto</button>
+    </div>
+  </div>
+
+  <header>
+    <h1>Make 10 — 12×12</h1>
+    <p class="subtitle">
+      Click two adjacent numbers (horizontally, vertically, or diagonally) that add up to <strong>10</strong>.
+      Cleared spaces let distant numbers connect across straight lines!
+    </p>
+  </header>
+
+  <div class="hud">
+    <div class="stat">
+      <span class="stat-label">Time</span>
+      <span class="stat-value" id="timer">00:00.0</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Best Time</span>
+      <span class="stat-value" id="best-time">--:--.-</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Remaining</span>
+      <span class="stat-value" id="remaining">144</span>
+    </div>
+    <div class="controls">
+      <button id="shuffle-btn" class="secondary">Shuffle</button>
+      <button id="new-btn">New Game</button>
+    </div>
+  </div>
+
+  <div class="board-wrapper">
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <div class="modal" id="win-modal">
+    <div class="modal-card">
+      <h2>Board Cleared!</h2>
+      <p id="win-stats"></p>
+      <button id="play-again-btn">Play Again</button>
+    </div>
+  </div>
+
+  <script>
+    const SIZE = 12;
+    const BEST_KEY = "make10_12x12_best_ms";
+    const THEME_KEY = "make10_theme_pref";
+
+    let board = new Array();
+    let selected = null;
+    let remaining = SIZE * SIZE;
+    let startTime = null;
+    let timerInterval = null;
+    let gameActive = false;
+    let soundEnabled = true;
+    let themeMode = localStorage.getItem(THEME_KEY) || "auto";
+
+    const gridEl = document.getElementById("grid");
+    const timerEl = document.getElementById("timer");
+    const bestTimeEl = document.getElementById("best-time");
+    const remainingEl = document.getElementById("remaining");
+    const winModal = document.getElementById("win-modal");
+    const winStats = document.getElementById("win-stats");
+    const themeBtn = document.getElementById("theme-btn");
+    const soundBtn = document.getElementById("sound-btn");
+
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playClickSound(isSelect) {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(isSelect ? 520 : 380, ctx.currentTime);
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.05);
+    }
+
+    function playMatchSound() {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      const now = ctx.currentTime;
+      const notes = new Array(523.25, 659.25);
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+        gain.gain.setValueAtTime(0.12, now + idx * 0.07);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.22);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.07);
+        osc.stop(now + idx * 0.07 + 0.22);
+      });
+    }
+
+    function playWinSound() {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      const now = ctx.currentTime;
+      const notes = new Array(523.25, 659.25, 783.99, 1046.5);
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+        gain.gain.setValueAtTime(0.15, now + idx * 0.11);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.4);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.11);
+        osc.stop(now + idx * 0.11 + 0.4);
+      });
+    }
+
+    function applyTheme() {
+      const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const resolved = themeMode === "auto" ? (systemDark ? "dark" : "light") : themeMode;
+      document.documentElement.setAttribute("data-theme", resolved);
+
+      const labels = {
+        auto: "🌓 Theme: Auto",
+        light: "☀️ Theme: Light",
+        dark: "🌙 Theme: Dark"
+      };
+      themeBtn.textContent = labels[themeMode];
+    }
+
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+      if (themeMode === "auto") applyTheme();
+    });
+
+    themeBtn.addEventListener("click", () => {
+      const order = new Array("auto", "light", "dark");
+      themeMode = order[(order.indexOf(themeMode) + 1) % order.length];
+      localStorage.setItem(THEME_KEY, themeMode);
+      applyTheme();
+      playClickSound(true);
+    });
+
+    soundBtn.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      soundBtn.textContent = soundEnabled ? "🔊 Sound: On" : "🔇 Sound: Off";
+      if (soundEnabled) playClickSound(true);
+    });
+
+    function formatTime(ms) {
+      if (ms == null) return "--:--.-";
+      const totalTenths = Math.floor(ms / 100);
+      const tenths = totalTenths % 10;
+      const totalSeconds = Math.floor(totalTenths / 10);
+      const seconds = totalSeconds % 60;
+      const minutes = Math.floor(totalSeconds / 60);
+      return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}.${tenths}`;
+    }
+
+    function loadBestTime() {
+      const saved = localStorage.getItem(BEST_KEY);
+      bestTimeEl.textContent = saved ? formatTime(Number(saved)) : "--:--.-";
+    }
+
+    function startTimer() {
+      if (timerInterval) return;
+      startTime = performance.now();
+      timerInterval = setInterval(() => {
+        timerEl.textContent = formatTime(performance.now() - startTime);
+      }, 100);
+    }
+
+    function stopTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+
+    function generateSolvableBoard() {
+      const pool = new Array();
+      const totalPairs = (SIZE * SIZE) / 2;
+      for (let i = 0; i < totalPairs; i++) {
+        const a = Math.floor(Math.random() * 9) + 1;
+        const b = 10 - a;
+        pool.push(a, b);
+      }
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const temp = pool[i];
+        pool[i] = pool[j];
+        pool[j] = temp;
+      }
+
+      board = new Array();
+      let idx = 0;
+      for (let r = 0; r < SIZE; r++) {
+        const row = new Array();
+        for (let c = 0; c < SIZE; c++) {
+          row.push(pool[idx++]);
+        }
+        board.push(row);
+      }
+    }
+
+    function renderBoard() {
+      gridEl.innerHTML = "";
+      for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          const val = board[r][c];
+          const cell = document.createElement("div");
+          cell.className = "cell";
+          cell.dataset.r = r;
+          cell.dataset.c = c;
+
+          if (val === 0) {
+            cell.classList.add("empty");
+          } else {
+            cell.textContent = val;
+            cell.classList.add(`n${val}`);
+            if (selected && selected.r === r && selected.c === c) {
+              cell.classList.add("selected");
+            }
+            cell.addEventListener("click", () => handleCellClick(r, c));
+          }
+          gridEl.appendChild(cell);
+        }
+      }
+      remainingEl.textContent = remaining;
+    }
+
+    function getCellEl(r, c) {
+      return gridEl.children[r * SIZE + c];
+    }
+
+    function areAdjacent(r1, c1, r2, c2) {
+      if (r1 === r2 && c1 === c2) return false;
+
+      const dr = r2 - r1;
+      const dc = c2 - c1;
+
+      const isHorizontal = dr === 0;
+      const isVertical = dc === 0;
+      const isDiagonal = Math.abs(dr) === Math.abs(dc);
+
+      if (!isHorizontal && !isVertical && !isDiagonal) return false;
+
+      const stepR = Math.sign(dr);
+      const stepC = Math.sign(dc);
+      let currR = r1 + stepR;
+      let currC = c1 + stepC;
+
+      while (currR !== r2 || currC !== c2) {
+        if (board[currR][currC] !== 0) return false;
+        currR += stepR;
+        currC += stepC;
+      }
+
+      return true;
+    }
+
+    function handleCellClick(r, c) {
+      if (!gameActive || board[r][c] === 0) return;
+
+      if (!startTime) startTimer();
+
+      if (!selected) {
+        selected = { r, c };
+        getCellEl(r, c).classList.add("selected");
+        playClickSound(true);
+        return;
+      }
+
+      if (selected.r === r && selected.c === c) {
+        getCellEl(r, c).classList.remove("selected");
+        selected = null;
+        playClickSound(false);
+        return;
+      }
+
+      const firstVal = board[selected.r][selected.c];
+      const secondVal = board[r][c];
+
+      if (areAdjacent(selected.r, selected.c, r, c) && firstVal + secondVal === 10) {
+        const el1 = getCellEl(selected.r, selected.c);
+        const el2 = getCellEl(r, c);
+
+        board[selected.r][selected.c] = 0;
+        board[r][c] = 0;
+        selected = null;
+        remaining -= 2;
+        remainingEl.textContent = remaining;
+
+        el1.className = "cell empty";
+        el1.textContent = "";
+        el2.className = "cell empty";
+        el2.textContent = "";
+
+        playMatchSound();
+
+        if (remaining === 0) {
+          handleWin();
+        }
+      } else {
+        const prevEl = getCellEl(selected.r, selected.c);
+        const currEl = getCellEl(r, c);
+        prevEl.classList.remove("selected");
+        currEl.classList.add("wrong");
+        setTimeout(() => currEl.classList.remove("wrong"), 280);
+
+        selected = { r, c };
+        currEl.classList.add("selected");
+        playClickSound(true);
+      }
+    }
+
+    function shuffleRemaining() {
+      if (!gameActive || remaining === 0) return;
+      const values = new Array();
+      const coords = new Array();
+
+      for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          if (board[r][c] !== 0) {
+            values.push(board[r][c]);
+            coords.push({ r, c });
+          }
+        }
+      }
+
+      for (let i = values.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const temp = values[i];
+        values[i] = values[j];
+        values[j] = temp;
+      }
+
+      coords.forEach(({ r, c }, idx) => {
+        board[r][c] = values[idx];
+      });
+
+      selected = null;
+      playClickSound(true);
+      renderBoard();
+    }
+
+    function handleWin() {
+      gameActive = false;
+      stopTimer();
+      playWinSound();
+
+      const elapsed = performance.now() - startTime;
+      const savedBest = localStorage.getItem(BEST_KEY);
+      let isNewBest = false;
+
+      if (!savedBest || elapsed < Number(savedBest)) {
+        localStorage.setItem(BEST_KEY, String(Math.floor(elapsed)));
+        loadBestTime();
+        isNewBest = true;
+      }
+
+      winStats.innerHTML =
+        `Your Time: <strong>${formatTime(elapsed)}</strong><br/>` +
+        (isNewBest ? "🏆 New Best Time!" : `Best Time: <strong>${bestTimeEl.textContent}</strong>`);
+      winModal.classList.add("open");
+    }
+
+    function initGame() {
+      stopTimer();
+      startTime = null;
+      selected = null;
+      remaining = SIZE * SIZE;
+      gameActive = true;
+      timerEl.textContent = "00:00.0";
+      winModal.classList.remove("open");
+      generateSolvableBoard();
+      renderBoard();
+    }
+
+    document.getElementById("new-btn").addEventListener("click", () => {
+      playClickSound(true);
+      initGame();
+    });
+    document.getElementById("play-again-btn").addEventListener("click", () => {
+      playClickSound(true);
+      initGame();
+    });
+    document.getElementById("shuffle-btn").addEventListener("click", shuffleRemaining);
+
+    applyTheme();
+    loadBestTime();
+    initGame();
+  </script>
+</body>
+</html>
