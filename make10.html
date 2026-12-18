@@ -393,8 +393,10 @@
             audioCtx = new AudioContextClass();
           }
         }
-        if (audioCtx && audioCtx.state === "suspended") {
-          audioCtx.resume();
+        if (audioCtx) {
+          if (audioCtx.state === "suspended" || audioCtx.state === "closed") {
+            audioCtx.resume().catch(() => {});
+          }
         }
         return audioCtx;
       }
@@ -697,6 +699,7 @@
       }
 
       function initGame() {
+        ensureAudio();
         stopTimer();
         grid = generateSolvableBoard();
         selected = null;
@@ -732,12 +735,21 @@
 
       shuffleBtn.addEventListener("click", shuffleRemaining);
       newBtn.addEventListener("click", () => {
+        ensureAudio();
         sfx.select();
         initGame();
       });
       playAgainBtn.addEventListener("click", () => {
+        ensureAudio();
         sfx.select();
         initGame();
+      });
+
+      // Resume audio when page becomes visible again
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && soundOn) {
+          ensureAudio();
+        }
       });
 
       applyTheme();
