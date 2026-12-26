@@ -124,12 +124,12 @@
             100% { width: 100%; } 
         }
 
-        /* Navigation */
+        /* Navigation (Unified Desktop & Mobile) */
         nav {
             position: fixed; 
             top: 0; 
             width: 100%; 
-            padding: 1rem;
+            padding: 1rem 1.5rem;
             display: flex; 
             justify-content: space-between; 
             align-items: center;
@@ -150,17 +150,46 @@
             flex-shrink: 0; 
             margin-right: 1rem; 
         }
+
+        .nav-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            z-index: 1001;
+        }
         
+        /* Slide-out Menu Drawer (All screen sizes) */
         .nav-links { 
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 85%;
+            max-width: 340px;
+            height: 100vh;
+            background: var(--darker);
             display: flex; 
-            gap: 1.25rem; 
-            align-items: center; 
-            flex-wrap: nowrap;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 2rem 2.5rem;
+            gap: 1.75rem;
+            transition: right 0.3s ease;
+            border-left: 2px solid var(--cyan);
+            z-index: 1000;
+            box-shadow: -10px 0 30px rgba(0, 0, 0, 0.5);
+        }
+
+        [data-theme="light"] .nav-links {
+            background: var(--dark);
+        }
+
+        .nav-links.active {
+            right: 0;
         }
 
         .nav-links a { 
             font-family: 'Silkscreen', cursive; 
-            font-size: 0.65rem; 
+            font-size: 0.9rem; 
             color: var(--light); 
             text-decoration: none; 
             transition: 0.3s; 
@@ -171,15 +200,15 @@
             color: var(--cyan); 
         }
 
-        /* Hamburger Menu */
+        /* Hamburger Menu (Always visible) */
         .hamburger {
-            display: none;
+            display: flex;
             flex-direction: column;
             gap: 4px;
             background: none;
             border: none;
             cursor: pointer;
-            padding: 0.5rem;
+            padding: 0.4rem;
             z-index: 1001;
         }
         
@@ -191,7 +220,7 @@
         }
         
         .hamburger.active span:nth-child(1) {
-            transform: rotate(45deg) translate(5px, 5px);
+            transform: rotate(45deg) translate(4px, 4px);
         }
         
         .hamburger.active span:nth-child(2) {
@@ -199,7 +228,7 @@
         }
         
         .hamburger.active span:nth-child(3) {
-            transform: rotate(-45deg) translate(7px, -6px);
+            transform: rotate(-45deg) translate(4px, -5px);
         }
 
         /* Scroll To Top Button */
@@ -647,7 +676,7 @@
             }
             
             nav { 
-                padding: 0.75rem; 
+                padding: 0.75rem 1rem; 
             }
             
             .bio { 
@@ -682,48 +711,18 @@
                 right: 1rem;
                 font-size: 2rem;
             }
-            
-            .hamburger {
-                display: flex;
-            }
-            
+
             .nav-links {
-                position: fixed;
-                top: 0;
-                right: -100%;
-                width: 80%;
-                max-width: 300px;
-                height: 100vh;
-                background: var(--darker);
-                flex-direction: column;
-                justify-content: center;
-                align-items: center;
-                gap: 2rem;
-                transition: right 0.3s ease;
-                border-left: 2px solid var(--cyan);
-            }
-            
-            [data-theme="light"] .nav-links {
-                background: var(--dark);
-            }
-            
-            .nav-links.active {
-                right: 0;
+                width: 85%;
+                max-width: 320px;
             }
             
             .nav-links a {
-                font-size: 1rem;
-            }
-
-            .nav-links .mode-select {
-                margin-top: auto;
-                margin-bottom: 2rem;
                 font-size: 0.85rem;
-                width: 80%;
             }
         }
 
-        /* Mode Selector Dropdown */
+        /* Display Selector Dropdown */
         .mode-select {
             font-family: 'Silkscreen', cursive;
             font-size: 0.65rem;
@@ -740,6 +739,7 @@
             background-repeat: no-repeat;
             background-position: right 0.5rem center;
             padding-right: 1.6rem;
+            max-width: 165px;
         }
         .mode-select:hover, .mode-select:focus {
             border-color: var(--magenta);
@@ -922,40 +922,43 @@
     <!-- Navigation -->
     <nav role="navigation" aria-label="Main navigation">
         <a href="#" class="logo" aria-label="Home">markwinburn.com</a>
-        <button class="hamburger" id="hamburger" aria-label="Toggle menu">
-            <span></span>
-            <span></span>
-            <span></span>
-        </button>
+        <div class="nav-controls">
+            <select class="mode-select" id="mode-select" aria-label="Display">
+                <option value="light">Display: ☀ LIGHT</option>
+                <option value="dark" selected>Display: 🌙 DARK</option>
+                <option value="darker">Display: ⬛ DARKEST</option>
+                <option value="lighter">Display: 🌟 LIGHTER</option>
+                <option value="blurry">Display: 💫 BLURRY</option>
+                <option value="grayscale">Display: ▓ GRAYSCALE</option>
+                <option value="greyscale">Display: ▓ GREYSCALE</option>
+                <option value="dorian">Display: 🎨 DORIAN GREYSCALE</option>
+                <option value="hacker">Display: 💻 HACKER</option>
+                <option value="ink">Display: 🖊 INK</option>
+                <option value="stained-glass">Display: 🪟 STAINED GLASS</option>
+                <option value="3d">Display: 🥽 3D</option>
+                <option value="origami">Display: 📄 ORIGAMI</option>
+                <option value="spring">Display: 🌀 SPRING</option>
+                <option value="screensaver">Display: 📺 SCREENSAVER</option>
+                <option value="antipodes">Display: 🙃 ANTIPODES</option>
+                <option value="space-opera">Display: 🚀 SPACE OPERA</option>
+                <option value="modem">Display: 📡 MODEM</option>
+                <option value="airplane">Display: ✈ AIRPLANE</option>
+                <option value="boat">Display: ⛵ BOAT</option>
+            </select>
+            <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
         <div class="nav-links" id="navLinks">
             <a href="https://markwinburn.com/travel-map.html" target="_blank" rel="noopener noreferrer">■ WHERE IS MARK?</a>
+            <a href="https://photos.icloud.com/shared/album/06c-qikURyqF7JkzCAlxksDNw" target="_blank" rel="noopener noreferrer">■ 2026 Travels [no filter]</a>
             <a href="https://markwinburn.com/wordie.html" target="_blank" rel="noopener noreferrer">■ PLAY WORDIE</a>
             <a href="https://markwinburn.com/make10.html" target="_blank" rel="noopener noreferrer">■ PLAY MAKE 10</a>
             <a href="https://www.linkedin.com/in/markwinburn" target="_blank" rel="noopener noreferrer">■ LINKEDIN</a>
             <a href="javascript:void(0)" onclick="toggleContact(true)">■ CONTACT</a>
             <a href="#bio">■ ABOUT</a>
-            <select class="mode-select" id="mode-select" aria-label="Select viewing mode">
-                <option value="light">☀ LIGHT</option>
-                <option value="dark" selected>🌙 DARK</option>
-                <option value="darker">⬛ DARKEST</option>
-                <option value="lighter">🌟 LIGHTER</option>
-                <option value="blurry">💫 BLURRY</option>
-                <option value="grayscale">▓ GRAYSCALE</option>
-                <option value="greyscale">▓ GREYSCALE</option>
-                <option value="dorian">🎨 DORIAN GREYSCALE</option>
-                <option value="hacker">💻 HACKER</option>
-                <option value="ink">🖊 INK</option>
-                <option value="stained-glass">🪟 STAINED GLASS</option>
-                <option value="3d">🥽 3D</option>
-                <option value="origami">📄 ORIGAMI</option>
-                <option value="spring">🌀 SPRING</option>
-                <option value="screensaver">📺 SCREENSAVER</option>
-                <option value="antipodes">🙃 ANTIPODES</option>
-                <option value="space-opera">🚀 SPACE OPERA</option>
-                <option value="modem">📡 MODEM</option>
-                <option value="airplane">✈ AIRPLANE</option>
-                <option value="boat">⛵ BOAT</option>
-            </select>
         </div>
     </nav>
 
@@ -1060,7 +1063,7 @@
             }, 1000);
         });
 
-        // 2. xkcd Mode Selector
+        // 2. xkcd Display Selector
         const modeCleanups = [];
         function registerCleanup(fn) { modeCleanups.push(fn); }
         function runCleanups() {
